@@ -232,7 +232,7 @@ class MainActivity : ComponentActivity() {
     return f / sw
   }
 
-  private fun setZoom(z: Float) { camera?.cameraControl?.setZoomRatio(z.coerceIn(zoomRange.start, zoomRange.endInclusive)) }
+  private fun zoomTo(z: Float) { camera?.cameraControl?.setZoomRatio(z.coerceIn(zoomRange.start, zoomRange.endInclusive)) }
 
   private fun night(cap: ImageCapture) {
     if (left > 0) { stopNight = true; return }
@@ -312,7 +312,7 @@ class MainActivity : ComponentActivity() {
       }
       Box(Modifier.weight(1f).fillMaxWidth()) {
         AndroidView({ (view.parent as? android.view.ViewGroup)?.removeView(view); view }, Modifier.fillMaxSize())
-        androidx.compose.foundation.Canvas(Modifier.fillMaxSize().pointerInput(Unit) { detectTransformGestures { _, _, z, _ -> setZoom(zoom * z) } }) {
+        androidx.compose.foundation.Canvas(Modifier.fillMaxSize().pointerInput(Unit) { detectTransformGestures { _, _, z, _ -> zoomTo(zoom * z) } }) {
           for (k in 1..2) {
             drawLine(Color(0x55FFFFFF), Offset(size.width * k / 3, 0f), Offset(size.width * k / 3, size.height))
             drawLine(Color(0x55FFFFFF), Offset(0f, size.height * k / 3), Offset(size.width, size.height * k / 3))
@@ -322,11 +322,11 @@ class MainActivity : ComponentActivity() {
           lensNames.forEachIndexed { i, n -> Pill(n, i == lens) { lens = i; bind() } }
         }
         Column(Modifier.align(Alignment.BottomCenter).padding(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-          if (sliding) Slider(zoom, { setZoom(it) }, Modifier.padding(horizontal = 40.dp), valueRange = zoomRange)
+          if (sliding) Slider(zoom, { zoomTo(it) }, Modifier.padding(horizontal = 40.dp), valueRange = zoomRange)
           Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Pill(String.format(Locale.US, "%.1f×", zoom), true) { sliding = !sliding }
             listOf(zoomRange.start, 1f, 2f, 5f).distinct().filter { it in zoomRange }.forEach { z ->
-              Pill(if (z < 1) String.format(Locale.US, "%.1f", z) else "${z.toInt()}", false) { setZoom(z) }
+              Pill(if (z < 1) String.format(Locale.US, "%.1f", z) else "${z.toInt()}", false) { zoomTo(z) }
             }
           }
         }
